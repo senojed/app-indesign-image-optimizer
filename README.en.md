@@ -2,7 +2,7 @@
 
 A Windows ExtendScript utility that optimizes linked raster images in Adobe InDesign through Photoshop and BridgeTalk. Each placed occurrence gets its own layered PSD, with verified backups and checks that preserve its physical placement.
 
-[Česká dokumentace](README.cs.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md)
+[Česká dokumentace](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md)
 
 ![Main dialog (Czech interface)](docs/images/dialog-cs.png)
 

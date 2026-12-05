@@ -7,7 +7,7 @@ if (Test-Path -LiteralPath $outputPath) { throw "Package already exists: $output
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $files = @(
-    foreach ($name in @('InDesignImageOptimizer.jsx','InDesignImageOptimizer.en.jsx','README.md','README.cs.md','CONTRIBUTING.md','CHANGELOG.md')) {
+    foreach ($name in @('InDesignImageOptimizer.jsx','InDesignImageOptimizer.en.jsx','README.md','README.en.md','CONTRIBUTING.md','CHANGELOG.md')) {
         Get-Item -LiteralPath (Join-Path $projectDir $name)
     }
     Get-ChildItem -LiteralPath (Join-Path $projectDir 'lib') -File -Recurse

@@ -1,6 +1,6 @@
 # InDesign Image Optimizer pro Windows
 
-[English documentation](README.md). Anglické rozhraní: spusťte InDesignImageOptimizer.en.jsx; české: InDesignImageOptimizer.jsx.
+[English documentation](README.en.md). Anglické rozhraní: spusťte InDesignImageOptimizer.en.jsx; české: InDesignImageOptimizer.jsx.
 
 Lokální ExtendScript pro dávkové převody propojených rastrů na PSD přes Photoshop a BridgeTalk. Bez knihoven, Photoshop Actions nejsou nutné pro změnu rozlišení.
 
