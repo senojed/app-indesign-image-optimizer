@@ -1,132 +1,105 @@
-# InDesign Image Optimizer
+# InDesign Image Optimizer pro Windows
 
-A Windows ExtendScript utility that optimizes linked raster images in Adobe InDesign through Photoshop and BridgeTalk. Each placed occurrence gets its own layered PSD, with verified backups and checks that preserve its physical placement.
+[English documentation](README.md). Anglické rozhraní: spusťte InDesignImageOptimizer.en.jsx; české: InDesignImageOptimizer.jsx.
 
-[Česká dokumentace](README.cs.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md)
+Lokální ExtendScript pro dávkové převody propojených rastrů na PSD přes Photoshop a BridgeTalk. Bez knihoven, Photoshop Actions nejsou nutné pro změnu rozlišení.
 
-![Main dialog (Czech interface)](docs/images/dialog-cs.png)
+![Hlavní dialog](docs/images/dialog-cs.png)
 
-## Requirements
+**Stav:** implementováno; konkrétní výsledky ověření jsou v [docs/TESTING.md](docs/TESTING.md). Před ostrou zakázkou spusťte na její kopii a vizuálně porovnejte exporty. Není to univerzální náhrada LinkOptimizeru.
 
-- Windows with Adobe InDesign and Photoshop supporting ExtendScript/JSX.
-- Verified in InDesign **21.6.0.57** and Photoshop **27.11.0**. Other versions and macOS have not been validated.
-- A saved INDD document, available linked originals and enough disk space for backups, working copies and output PSDs.
-- Photoshop color policies for RGB, CMYK and Gray set to **Preserve Embedded Profiles** in **Edit → Color Settings**.
+## Instalace
 
-No plugin, Node.js or third-party library is needed to use the script. Processing is local; files stay beside the INDD. Any cloud synchronization of that folder remains governed by your sync application.
+1. V InDesignu otevřete **Window → Utilities → Scripts**.
+2. V kontextové nabídce **User** zvolte **Reveal in Explorer**.
+3. Do Scripts Panel zkopírujte celou složku projektu, minimálně `InDesignImageOptimizer.jsx` a složku `lib` se všemi čtyřmi `.jsxinc` soubory. Zachovejte vzájemné cesty.
+4. Spusťte Photoshop. V **Edit → Color Settings** musí být politiky RGB, CMYK i Gray nastavené na **Preserve Embedded Profiles**. Skript nic nepřepíná automaticky; neznámou politiku odmítne.
+5. Otevřete a uložte INDD. Dvojklikem spusťte `InDesignImageOptimizer.jsx` v panelu Scripts.
 
-## Installation
+Podporováno je Windows + ExtendScript. UXP skript ani plugin se neinstaluje. Skript sám nikam neposílá obrázky; ukládá je vedle INDD. Pokud složku synchronizuje Nextcloud nebo jiná služba, nadále platí nastavení této služby.
 
-1. Download and extract the release ZIP, or download this repository.
-2. In InDesign, open **Window → Utilities → Scripts**.
-3. Right-click **User** and select **Reveal in Explorer**.
-4. Copy the complete `InDesignImageOptimizer` folder into **Scripts Panel**. Keep both entry scripts and the entire `lib` folder together. Copying a JSX file alone will cause a missing-include error.
-5. Open and save your InDesign document. Start Photoshop.
-6. Double-click **InDesignImageOptimizer.en.jsx** for English or **InDesignImageOptimizer.jsx** for Czech.
+## Použití
 
-```text
-Scripts Panel/
-  InDesignImageOptimizer/
-    InDesignImageOptimizer.en.jsx
-    InDesignImageOptimizer.jsx
-    lib/
-      core.jsxinc
-      indesign.jsxinc
-      photoshop.jsxinc
-      ui.jsxinc
-      en/
-        core.jsxinc
-        indesign.jsxinc
-        photoshop.jsxinc
-        ui.jsxinc
-```
+- Zadejte maximální efektivní PPI (výchozí 430) a celý dokument nebo vybrané obrázky/rámečky/skupiny.
+- Výchozí volba je **Bez akce**. Tlačítko **Načíst sady z Photoshopu** naplní dva seznamy. Případně přepněte na ruční zadání přesných názvů.
+- Při použití akce zavřete ostatní dokumenty Photoshopu. Používejte pouze osobně ověřenou akci bez ukládání, otevírání, zavírání a externích skriptů. Action není bezpečnostně izolovaná a může měnit soubory mimo pracovní kopii. Zaškrtnutí v UI potvrzuje, že toto omezení znáte.
+- Klikněte na **Náhled**. U každého výskytu uvidíte obě PPI, plánované PPI před zaokrouhlením na pixely, jméno PSD a plán zálohy/relinku. Změna nastavení zneplatní náhled.
+- Klikněte na **Start**. Během dávky dokument ani zdrojové obrázky neupravujte. Rušení se uplatní v bezpečném bodě; právě běžící Photoshop příkaz nelze násilně zastavit.
+- Výsledek zkontrolujte a **uložte INDD**. Bez potvrzeného mazání skript pracovní INDD automaticky neukládá. Úspěšné položky při zrušení zůstávají přelinkované; další se nespustí.
 
-## Quick start
+Všechny způsobilé rastry se převedou na samostatné PSD, i když nepotřebují downscale. Při PPI pod limitem se pixely nezvětšují. Pro nestejné PPI platí vyšší osa: např. 600×400 PPI při limitu 300 dává přibližně 300×200 PPI. Fyzická geometrie se zachová kompenzační maticí; číselná procenta měřítka se přirozeně změní. Podrobnosti a neslučitelné požadavky vysvětluje [architektura](docs/ARCHITECTURE.md).
 
-1. Set **Max. effective PPI** (default **430**) and choose the entire document or selected images/frames/groups.
-2. Leave **No action** selected for resolution optimization alone. If Photoshop is running, action sets load automatically before the dialog opens. **Load Photoshop actions** refreshes the list; exact names can also be entered manually.
-3. Optional: choose a verified Photoshop action. Close other Photoshop documents before using an action. Actions must not save, open or close documents, call external scripts, or change dimensions/resolution. Actions are not sandboxed.
-4. Click **Preview**. Review the planned files, effective PPI on both axes and skipped objects. Changing a setting invalidates the preview.
-5. Click **Start**. Keep the document and source files unchanged during processing.
-6. Review the report and **save the INDD manually**. Compare exported PDFs before production use.
-
-The script never upscales. Its factor is `min(1, limit / max(PPIx, PPIy))`; the lower axis can therefore fall below the limit. Every eligible occurrence is converted to PSD, even when it needs no downsampling. Pixel rounding may require slightly different horizontal/vertical compensation to preserve physical size. InDesign scale percentages change; placement and dimensions are checked at **0.01 pt** tolerance.
-
-## Outputs and backups
+## Výstupy a zálohy
 
 ```text
-layout.indd
+zakazka.indd
 Links/
-  photo_001.psd
-  photo_001.psd.iio
+  fotografie_001.psd
+  fotografie_001.psd.iio
+  fotografie_002.psd
+  fotografie_002.psd.iio
 backup/
-  iio-<run-id>/
+  iio-<identifikátor běhu>/
     document-before.indd
-    source-001/photo.jpg
+    source-001/původní-soubor.jpg
     work-001/...
     journal.jsonl
     report.json
 ```
 
-- Original files are processed through working copies. Each unique source is backed up once per batch and compared byte for byte.
-- Each occurrence gets a unique filename. Existing files are never overwritten.
-- Output markers and object labels prevent repeated processing. Do not remove them to rerun a completed output.
-- Working and verification files are retained for recovery, so disk usage can exceed the output size.
-- The INDD backup includes the document state at batch start, including unsaved edits, but retains original link paths.
-- Reports contain full local paths. Review them before sharing.
+- Jeden zdroj má v daném běhu jednu zálohu; stejná jména z různých adresářů dostanou různá `source-NNN` umístění. Celý obsah kopie se porovnává po binárních blocích.
+- Každý výskyt má vlastní PSD. Číslování hledá první volné jméno; existující PSD ani marker se nepřepisuje.
+- `.iio` a štítek objektu brání opětovnému zpracování. Markery nemažte, pokud chcete tuto ochranu zachovat.
+- Pracovní kopie a ověřovací kopie PSD zůstávají v `backup`, takže běh vyžaduje dostatek volného místa. Automatické odstraňování pracovních dat není součástí této verze.
+- `document-before.indd` obsahuje stav včetně neuložených úprav na začátku běhu. Odkazy v něm stále míří na původní cesty. Po smazání originálů je při obnově nejprve vraťte ze záloh podle journalu.
+- Report obsahuje plné místní cesty. Před sdílením zkontrolujte případné důvěrné názvy zakázek.
 
-## Cancellation and recovery
+## Mazání originálů
 
-**Cancel** stops at a safe boundary; it cannot interrupt a Photoshop command already executing. While waiting for Photoshop, cancellation allows up to ten more seconds for acknowledgement. Without acknowledgement the batch reports an uncertain state and retains `.iio-active`. This limit does not cover synchronous InDesign commands or file copies.
+Výchozí stav je **ponechat všechny originály**. Volba v hlavním dialogu pouze nabídne další potvrzení po dokončení.
 
-Completed items remain relinked after cancellation. A failed relink attempts to restore the original link and geometry. A failed rollback or uncertain worker state stops the batch.
+Mazání je dostupné pouze po kompletní úspěšné dávce. Skript znovu porovná zálohy i výsledná PSD, zkontroluje úspěšné výskyty, odkazy aktivního dokumentu i odkazy ostatních otevřených INDD. Kandidáty zobrazí s plnými cestami. Potvrzení nejprve uloží aktuální INDD a následně odstraní soubory.
 
-If `.iio-active` remains:
+Nelze zjistit použití v zavřených dokumentech. Potvrzujte pouze soubory, jejichž další využití jste ověřili. Externí soubory, vektory, neúplně zpracované zdroje a zdroje stále použité mimo výběr se nemažou. NTFS junctions/synchronizační přesměrování a souběžné zásahy jiných programů nejsou transakčně izolované; v takovém prostředí ponechte mazání vypnuté.
 
-1. Check Photoshop for an action or dialog still running. Let the operation finish or safely stop Photoshop after saving your other work.
-2. Review the journal, worker `done.json` and INDD backup. Restore original files from backups if they were deleted.
-3. Only after the worker is no longer running, remove `.iio-active` manually and rerun. Interrupted items are not resumed automatically.
+## Zotavení po chybě
 
-Keep a separate copy of the current document when investigating a failed rollback. Temporary outputs and failed-item PSDs are retained rather than deleted automatically.
+- Běžná chyba položky: zdroj zůstává, obnoví se původní odkaz a transformace a kontroluje se obnovená geometrie. Ostatní položky mohou pokračovat. Selhání akce, rollbacku nebo neznámý stav komunikace dávku zastaví.
+- Timeout/ukončení aplikace: pracovní soubory se ponechají. Složka `.iio-active` chrání projekt před novým během, dokud není jasný stav Photoshopu.
+- Neodstraňujte zámek, dokud Photoshop může dokončovat původní operaci. Zrušte případný dialog/akci ve Photoshopu, zkontrolujte jeho pracovní dokumenty a journal. Nejjednodušší spolehlivé ukončení nejistého workeru je ukončit Photoshop po bezpečném uložení vlastních dokumentů.
+- Potom zkontrolujte INDD, případně použijte `document-before.indd` a zálohy zdrojů. Až poté ručně odstraňte `.iio-active`. Skript neopakuje přerušenou položku automaticky.
+- Při chybě rollbacku **neukládejte změněný pracovní dokument přes jedinou původní kopii**; použijte kopii před během. Report jasně označí tuto situaci.
+- Zbytky `.iio-*.psd` a PSD neúspěšné položky jsou záměrně ponechané; jejich odstranění po kontrole je ruční.
 
-## Optional deletion of originals
+## Omezení
 
-Disabled by default. After a fully successful batch, the script can offer a second confirmation listing eligible originals directly inside the document's `Links` folder. It rechecks backups, output copies, successful occurrences and references in all open InDesign documents. Confirmation saves the INDD before deletion.
+- Povolené přípony: PSD, PSB, TIFF, JPEG, PNG, BMP, GIF, TGA. Vždy musí jít také o InDesign `Image`. Podpora konkrétního barevného režimu/bitové hloubky závisí na Photoshop PSD; nepodporovaný převod selže bez relinku. RAW, HEIC a neznámé formáty se přeskočí.
+- Vložené, chybějící a zastaralé odkazy se přeskočí. Skript je automaticky neaktualizuje.
+- Ukotvené obrázky, zamčené objekty/rodiče/vrstvy, obtékání textu, ořezové cesty a lokální přepisy viditelnosti PSD vrstev se přeskočí. Běžný výřez rámečkem a alfa průhlednost podporovány jsou.
+- Akce nesmí změnit rozměry, rozlišení ani identitu dokumentu. Její interní ořez/rotaci/přemalování při stejných výsledných rozměrech nelze obecně odhalit; použijte ji jen pro záměrné úpravy, například CMYK.
+- Skript nikdy nevolá flatten. Uživatelská akce ale může vrstvy sloučit; taková akce je rozhodnutí uživatele.
+- Nepřepíná PSD Maximize Compatibility ani barevné preference Photoshopu. Dialogy konkrétních akcí nebo pluginů mohou navzdory `DialogModes.NO` vyžadovat zásah. Timeout není záruka ukončení takového dialogu.
+- Kontrola geometrie 0,01 pt neověřuje pixelovou shodu renderu. Photoshop může při resamplingu vykreslit živé textové vrstvy, Smart Objects nebo efekty jinak. Před tiskem porovnejte výstupní PDF.
+- Přerušením napájení nebo pádem procesu nelze zajistit úplnou atomickou transakci mezi Photoshopem, InDesignem a diskem. Síťové/synchronizované disky přidávají další riziko souběhu.
 
-References in **closed documents cannot be detected**. Confirm deletion only after checking their use elsewhere. External sources, aliases, vectors, incomplete sources and remaining references are excluded. Leave deletion off when working with filesystem redirection or concurrent changes.
-
-## Limitations
-
-- Supported extensions: PSD, PSB, TIFF, JPEG, PNG, BMP, GIF and TGA, provided InDesign exposes the object as a raster `Image` and Photoshop can save it as PSD.
-- Embedded, missing and outdated links are skipped. PDFs/vectors, anchored images, locked objects/layers/parents, text wrap, clipping paths and PSD layer visibility overrides are skipped.
-- Frame cropping, alpha transparency, rotations, shears, flips and Auto-Fit are checked. Geometry verification does not prove identical rendered pixels.
-- The script does not flatten. A user action can flatten or repaint while keeping dimensions unchanged; such changes cannot be generally detected.
-- Photoshop actions and plugins may show dialogs despite `DialogModes.NO`. A timeout does not terminate them.
-- No atomic transaction exists across both Adobe applications and the filesystem. Keep backups and inspect output before print delivery.
-
-## Development
-
-Node.js is required only for development. Czech sources in `lib/` are canonical; `locales/en.json` translates user-facing text. Generated English modules live in `lib/en/`.
+## Vývoj a testování
 
 ```powershell
-node scripts/build-english.cjs
-node scripts/build-english.cjs --check
 node tests/core.test.cjs
 node tests/worker.test.cjs
-node tests/bridge.test.cjs
 node tests/ui.test.cjs
-node tests/english.test.cjs
 powershell -ExecutionPolicy Bypass -File tests/run-adobe.ps1
 powershell -ExecutionPolicy Bypass -File tests/run-adobe.ps1 -Script adobe-safety.jsx
-powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 ```
 
-Adobe integration tests create disposable fixtures under `tests/artifacts`. Run them with no blocking dialogs in Adobe applications. They do not process your open production documents. The package script refuses to overwrite an existing ZIP.
+Node slouží jen vývojovým testům; pro použití skriptu není potřebný. Adobe test vytvoří vlastní soubory pod `tests/artifacts`, otevře nový INDD, zpracuje jej a zavře. Stávající dokumenty nemění. Test spouštějte v době, kdy v aplikacích nejsou blokující dialogy.
 
-An optional [GitHub Actions template](docs/github-actions-tests.yml) is included; setup instructions are in Testing.
+Technické zdroje: [API.md](docs/API.md). Testovací matice a stav ověření: [TESTING.md](docs/TESTING.md).
 
-See [Testing](docs/TESTING.md), [Architecture](docs/ARCHITECTURE.md), [API notes](docs/API.md) and [Contributing](CONTRIBUTING.md).
+Při zrušení během čekání na Photoshop skript čeká na potvrzení nejvýše dalších 10 sekund. Bez potvrzení vrátí report s nejistým stavem a ponechá `.iio-active`; Photoshop může dál dokončovat operaci. Tento limit se nevztahuje na synchronní kopírování souborů ani příkaz InDesignu. Dokončení workeru lze potvrdit také jeho souborem `done.json`, i když se ztratí odpověď BridgeTalk. Postup zotavení výše platí i pro tento případ.
 
-## License
+Při spuštění se sady a akce automaticky načtou, pokud Photoshop již běží. Na automatickou odpověď se čeká nejvýše 5 sekund. Při neúspěchu lze použít tlačítko Načíst sady z Photoshopu nebo zadat názvy ručně. Samotné načtení nezapíná provedení akce; vyberte režim Vybrat ze seznamu a požadovanou sadu/akci.
+
+## Licence
 
 [GNU General Public License v3.0](LICENSE).
