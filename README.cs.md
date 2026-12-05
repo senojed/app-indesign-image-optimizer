@@ -97,3 +97,7 @@ Technické zdroje: [API.md](docs/API.md). Testovací matice a stav ověření: [
 Při zrušení během čekání na Photoshop skript čeká na potvrzení nejvýše dalších 10 sekund. Bez potvrzení vrátí report s nejistým stavem a ponechá `.iio-active`; Photoshop může dál dokončovat operaci. Tento limit se nevztahuje na synchronní kopírování souborů ani příkaz InDesignu. Dokončení workeru lze potvrdit také jeho souborem `done.json`, i když se ztratí odpověď BridgeTalk. Postup zotavení výše platí i pro tento případ.
 
 Při spuštění se sady a akce automaticky načtou, pokud Photoshop již běží. Na automatickou odpověď se čeká nejvýše 5 sekund. Při neúspěchu lze použít tlačítko Načíst sady z Photoshopu nebo zadat názvy ručně. Samotné načtení nezapíná provedení akce; vyberte režim Vybrat ze seznamu a požadovanou sadu/akci.
+
+## Licence
+
+[GNU General Public License v3.0](LICENSE).

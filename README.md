@@ -127,4 +127,4 @@ See [Testing](docs/TESTING.md), [Architecture](docs/ARCHITECTURE.md), [API notes
 
 ## License
 
-No open-source license has been selected yet. Public repository visibility alone does not grant permission to redistribute or modify the code beyond applicable platform terms and law.
+[GNU General Public License v3.0](LICENSE).
