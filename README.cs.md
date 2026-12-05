@@ -4,6 +4,8 @@
 
 Lokální ExtendScript pro dávkové převody propojených rastrů na PSD přes Photoshop a BridgeTalk. Bez knihoven, Photoshop Actions nejsou nutné pro změnu rozlišení.
 
+![Hlavní dialog](docs/images/dialog-cs.png)
+
 **Stav:** implementováno; konkrétní výsledky ověření jsou v [docs/TESTING.md](docs/TESTING.md). Před ostrou zakázkou spusťte na její kopii a vizuálně porovnejte exporty. Není to univerzální náhrada LinkOptimizeru.
 
 ## Instalace

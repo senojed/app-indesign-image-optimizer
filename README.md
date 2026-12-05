@@ -4,6 +4,8 @@ A Windows ExtendScript utility that optimizes linked raster images in Adobe InDe
 
 [Česká dokumentace](README.cs.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md)
 
+![Main dialog (Czech interface)](docs/images/dialog-cs.png)
+
 ## Requirements
 
 - Windows with Adobe InDesign and Photoshop supporting ExtendScript/JSX.
